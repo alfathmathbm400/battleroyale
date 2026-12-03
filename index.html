@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tower of Sequences: Battle Royale</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --bg-panel: #111827;
+            --bg-card: #1f2937;
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --accent-gold: #f59e0b;
+            --accent-cyan: #06b6d4;
+            --accent-emerald: #10b981;
+            --accent-ruby: #ef4444;
+            --accent-purple: #8b5cf6;
+            --border-color: #374151;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ================= LOBBY SCREEN ================= */
+        #lobby-screen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at top, #1e1b4b, #090d16 75%);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .lobby-box {
+            background: var(--bg-panel);
+            border: 2px solid var(--border-color);
+            border-radius: 18px;
+            max-width: 920px;
+            width: 100%;
+            padding: 2rem;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+        }
+
+        .lobby-title {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .lobby-title h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(90deg, #fbbf24, #38bdf8, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+            margin-bottom: 0.4rem;
+        }
+
+        .lobby-title p {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+        }
+
+        .lobby-settings {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            background: var(--bg-dark);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.4rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .setting-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .setting-item label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .setting-item select {
+            background: var(--bg-card);
+            color: white;
+            border: 1px solid var(--border-color);
+            padding: 0.6rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        .teams-setup-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 0.75rem;
+            max-height: 310px;
+            overflow-y: auto;
+            padding-right: 0.4rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .team-card-setup {
+            background: var(--bg-card);
+            padding: 0.7rem;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-left: 5px solid #fff;
+        }
+
+        .team-card-setup select {
+            background: var(--bg-dark);
+            color: white;
+            border: 1px solid var(--border-color);
+            padding: 0.4rem;
+            border-radius: 6px;
+            font-size: 1.1rem;
+        }
+
+        .team-card-setup input {
+            flex: 1;
+            background: var(--bg-dark);
+            color: white;
+            border: 1px solid var(--border-color);
+            padding: 0.45rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        .btn-start {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: #090d16;
+            font-weight: 900;
+            font-size: 1.15rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.4);
+        }
+
+        /* ================= TOP HUD BAR ================= */
+        header {
+            background: var(--bg-panel);
+            border-bottom: 2px solid var(--border-color);
+            padding: 0.55rem 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        .brand-group h2 {
+            font-size: 1.15rem;
+            color: var(--accent-gold);
+            letter-spacing: 0.5px;
+        }
+
+        .phase-pill {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            background: rgba(6, 182, 212, 0.2);
+            color: #67e8f9;
+            border: 1px solid var(--accent-cyan);
+        }
+
+        .phase-pill.sudden-death {
+            background: rgba(239, 68, 68, 0.25);
+            color: #fca5a5;
+            border-color: var(--accent-ruby);
+            animation: pulseRed 1.5s infinite;
+        }
+
+        @keyframes pulseRed {
+            0%, 100% { box-shadow: 0 0 0 rgba(239, 68, 68, 0); }
+            50% { box-shadow: 0 0 14px rgba(239, 68, 68, 0.7); }
+        }
+
+        .timer-panel {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-dark);
+            padding: 0.35rem 0.85rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        #timer-text {
+            font-family: 'Courier New', monospace;
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: var(--accent-emerald);
+        }
+
+        .btn-hud {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 0.35rem 0.7rem;
+            border-radius: 7px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-hud:hover {
+            background: var(--border-color);
+        }
+
+        .btn-hud-danger {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: var(--accent-ruby);
+            color: #fca5a5;
+        }
+
+        .btn-hud-danger:hover {
+            background: var(--accent-ruby);
+            color: white;
+        }
+
+        /* ================= MAIN ARENA LAYOUT ================= */
+        main {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 390px;
+            overflow: hidden;
+        }
+
+        /* TOWER ARENA (LEFT) */
+        .arena-wrapper {
+            position: relative;
+            background: linear-gradient(180deg, #060913 0%, #0f172a 70%, #1e1b4b 100%);
+            display: flex;
+            flex-direction: column;
+            padding: 0.8rem 1rem 0.6rem 1rem;
+            overflow: hidden;
+        }
+
+        .arena-header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            z-index: 5;
+        }
+
+        .towers-stage {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            gap: 0.5rem;
+            padding: 1.4rem 0.5rem 0.4rem 2.6rem;
+            border-bottom: 4px solid #475569;
+            overflow-x: auto;
+        }
+
+        /* Horizontal altitude markers (Lantai 10, 20, 30, 40, 50) */
+        .altitude-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            border-top: 1px dashed rgba(148, 163, 184, 0.28);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .altitude-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #94a3b8;
+            background: rgba(9, 13, 22, 0.85);
+            padding: 1px 5px;
+            border-radius: 4px;
+            transform: translateY(-50%);
+        }
+
+        .altitude-line.peak {
+            border-top: 2px dashed var(--accent-gold);
+        }
+
+        .altitude-line.peak .altitude-label {
+            color: var(--accent-gold);
+        }
+
+        .tower-column {
+            flex: 1;
+            min-width: 68px;
+            max-width: 110px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .tower-top-badge {
+            text-align: center;
+            margin-bottom: 4px;
+            transition: transform 0.25s;
+        }
+
+        .tower-floor-num {
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: white;
+            background: rgba(15, 23, 42, 0.9);
+            padding: 2px 7px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            display: inline-block;
+        }
+
+        .shield-tag {
+            display: inline-block;
+            font-size: 0.72rem;
+            background: rgba(6, 182, 212, 0.25);
+            color: #67e8f9;
+            border: 1px solid var(--accent-cyan);
+            padding: 1px 5px;
+            border-radius: 6px;
+            margin-top: 2px;
+            font-weight: 700;
+        }
+
+        .tower-stack {
+            width: 82%;
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 1px;
+            transition: height 0.35s ease-out;
+            position: relative;
+        }
+
+        .tower-block {
+            width: 100%;
+            border-radius: 2px;
+            transition: all 0.25s;
+            position: relative;
+        }
+
+        .tower-block.milestone {
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+        }
+
+        .tower-stack.shielded {
+            box-shadow: 0 0 16px rgba(6, 182, 212, 0.75);
+            outline: 2px solid #22d3ee;
+            border-radius: 4px;
+        }
+
+        .tower-stack.damaged {
+            animation: shakeTower 0.45s;
+        }
+
+        @keyframes shakeTower {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); filter: brightness(1.8); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+
+        .tower-base-label {
+            margin-top: 6px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .tower-base-label .t-name {
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 95px;
+            margin: 0 auto;
+        }
+
+        .active-pointer {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--accent-gold);
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        /* ================= RIGHT COMMAND SIDEBAR ================= */
+        .sidebar {
+            background: var(--bg-panel);
+            border-left: 2px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .command-box {
+            padding: 0.9rem 1rem;
+            background: linear-gradient(180deg, #1f2937 0%, #111827 100%);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .active-team-card {
+            background: var(--bg-dark);
+            border-left: 6px solid var(--accent-gold);
+            border-radius: 10px;
+            padding: 0.65rem 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .energy-row {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .dice-cube {
+            width: 48px;
+            height: 48px;
+            background: #f8fafc;
+            color: #090d16;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            font-weight: 900;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .dice-spin {
+            animation: spinDice 0.3s infinite;
+        }
+
+        @keyframes spinDice {
+            0% { transform: rotate(0deg) scale(1.05); }
+            50% { transform: rotate(15deg) scale(1.12); }
+            100% { transform: rotate(-15deg) scale(1.05); }
+        }
+
+        #btn-roll-energy {
+            flex: 1;
+            padding: 0.8rem;
+            background: linear-gradient(135deg, #06b6d4, #2563eb);
+            color: white;
+            font-weight: 800;
+            font-size: 0.95rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        #btn-roll-energy:disabled {
+            background: var(--bg-card);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        .action-buttons-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+        }
+
+        .btn-action {
+            padding: 0.65rem 0.8rem;
+            border-radius: 9px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: white;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.15s;
+        }
+
+        .btn-action:hover:not(:disabled) {
+            transform: translateX(3px);
+            border-color: var(--accent-gold);
+        }
+
+        .btn-action:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-action-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: block;
+        }
+
+        .btn-action-sub {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+        .cost-badge {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--accent-gold);
+            padding: 0.25rem 0.55rem;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        /* LEADERBOARD */
+        .leaderboard-box {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.75rem 1rem;
+        }
+
+        .panel-subtitle {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .rank-item {
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.5rem 0.7rem;
+            margin-bottom: 0.45rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .rank-item.active {
+            border-color: var(--accent-gold);
+            background: rgba(245, 158, 11, 0.12);
+        }
+
+        /* BATTLE LOG */
+        .log-box {
+            height: 155px;
+            background: #060913;
+            border-top: 2px solid var(--border-color);
+            padding: 0.65rem 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #battle-log {
+            flex: 1;
+            overflow-y: auto;
+            font-size: 0.78rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .log-line {
+            border-bottom: 1px dashed rgba(75, 85, 99, 0.45);
+            padding-bottom: 0.25rem;
+            line-height: 1.35;
+        }
+
+        /* ================= MODALS ================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 7, 18, 0.85);
+            backdrop-filter: blur(5px);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-window {
+            background: var(--bg-panel);
+            border: 2px solid var(--accent-cyan);
+            border-radius: 16px;
+            max-width: 600px;
+            width: 100%;
+            padding: 1.6rem;
+            box-shadow: 0 25px 65px rgba(0, 0, 0, 0.8);
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .modal-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            background: rgba(6, 182, 212, 0.2);
+            color: #67e8f9;
+            margin-bottom: 0.6rem;
+        }
+
+        .modal-window h2 {
+            font-size: 1.35rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .context-card {
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.9rem;
+            margin-bottom: 0.9rem;
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .sequence-blocks-preview {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin: 0.9rem 0;
+        }
+
+        .seq-tile {
+            background: #1e293b;
+            border: 2px solid var(--accent-cyan);
+            color: white;
+            padding: 0.55rem 0.9rem;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            min-width: 54px;
+            text-align: center;
+        }
+
+        .seq-tile.missing {
+            border-color: var(--accent-gold);
+            background: rgba(245, 158, 11, 0.18);
+            color: var(--accent-gold);
+        }
+
+        .problem-prompt {
+            background: rgba(139, 92, 246, 0.14);
+            border-left: 4px solid var(--accent-purple);
+            padding: 0.95rem;
+            border-radius: 8px;
+            margin-bottom: 0.9rem;
+            font-size: 0.98rem;
+            line-height: 1.55;
+        }
+
+        .input-bar {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .input-bar input, .input-bar select {
+            flex: 1;
+            background: var(--bg-dark);
+            border: 2px solid var(--border-color);
+            color: white;
+            padding: 0.7rem 0.9rem;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .input-bar input:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+        }
+
+        .btn-confirm {
+            background: var(--accent-emerald);
+            color: #064e3b;
+            font-weight: 900;
+            border: none;
+            padding: 0.7rem 1.4rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .result-banner {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            display: none;
+            font-size: 0.92rem;
+            line-height: 1.55;
+        }
+
+        .result-banner.success {
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid var(--accent-emerald);
+            color: #a7f3d0;
+        }
+
+        .result-banner.fail {
+            background: rgba(239, 68, 68, 0.16);
+            border: 1px solid var(--accent-ruby);
+            color: #fecaca;
+        }
+
+        .solution-steps {
+            margin-top: 0.65rem;
+            padding-top: 0.65rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.18);
+            color: #f8fafc;
+        }
+
+        /* PODIUM */
+        .podium-wrap {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin: 1.2rem 0;
+            align-items: end;
+        }
+
+        .podium-slot {
+            background: var(--bg-dark);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem 0.5rem;
+            text-align: center;
+        }
+
+        .podium-rank-1 { order: 2; border-color: #fbbf24; background: rgba(251, 191, 36, 0.14); padding-bottom: 1.7rem; }
+        .podium-rank-2 { order: 1; border-color: #94a3b8; }
+        .podium-rank-3 { order: 3; border-color: #b45309; }
+
+        @media (max-width: 920px) {
+            main {
+                grid-template-columns: 1fr;
+                grid-template-rows: 52% 48%;
+            }
+            .sidebar {
+                border-left: none;
+                border-top: 2px solid var(--border-color);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== LOBBY SCREEN ==================== -->
+    <div id="lobby-screen">
+        <div class="lobby-box">
+            <div class="lobby-title">
+                <h1>🏰 TOWER OF SEQUENCES: BATTLE ROYALE</h1>
+                <p>Kompetisi Konstruksi Menara Pola, Sisipan Struktur & Pertahanan Suku Tengah (SMA Kelas X • Fase E)</p>
+            </div>
+
+            <div class="lobby-settings">
+                <div class="setting-item">
+                    <label for="team-count-select">Jumlah Tim (5–10 Tim)</label>
+                    <select id="team-count-select" onchange="renderLobbyTeams()">
+                        <option value="5">5 Tim</option>
+                        <option value="6" selected>6 Tim</option>
+                        <option value="7">7 Tim</option>
+                        <option value="8">8 Tim</option>
+                        <option value="9">9 Tim</option>
+                        <option value="10">10 Tim</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label for="duration-select">Durasi Sesi Permainan</label>
+                    <select id="duration-select">
+                        <option value="7200" selected>120 Menit (Fase 1: 80m • Fase 2: 40m)</option>
+                        <option value="5400">90 Menit (Fase 1: 60m • Fase 2: 30m)</option>
+                        <option value="3600">60 Menit (Fase 1: 40m • Fase 2: 20m)</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label for="target-floor-select">Target Puncak Menara</label>
+                    <select id="target-floor-select">
+                        <option value="50" selected>Lantai 50 (Standar Battle Royale)</option>
+                        <option value="40">Lantai 40 (Mode Cepat)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="teams-setup-grid" id="lobby-teams-grid"></div>
+
+            <button class="btn-start" onclick="startBattleRoyale()">⚔️ MULAI BATTLE ROYALE MENARA</button>
+        </div>
+    </div>
+
+    <!-- ==================== TOP HUD BAR ==================== -->
+    <header>
+        <div class="brand-group">
+            <h2>🏰 TOWER OF SEQUENCES</h2>
+            <span class="phase-pill" id="phase-pill">FASE 1: KONSTRUKSI FONDASI</span>
+        </div>
+
+        <div class="timer-panel">
+            <span style="font-size: 0.8rem; color: var(--text-muted);">⏱️ Sisa Waktu:</span>
+            <span id="timer-text">02:00:00</span>
+            <button class="btn-hud" id="btn-pause" onclick="toggleTimer()">⏸️ Jeda</button>
+            <button class="btn-hud" onclick="resetTimer()">🔄 Reset</button>
+        </div>
+
+        <div style="display: flex; gap: 0.45rem; align-items: center;">
+            <button class="btn-hud" onclick="openRulesModal()">📐 Rumus & Strategi</button>
+            <button class="btn-hud" id="btn-sound" onclick="toggleSound()">🔊 Suara: ON</button>
+            <button class="btn-hud btn-hud-danger" onclick="endGameNow()">🏆 Akhiri Sesi</button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <main>
+        <!-- LEFT: PARALLEL TOWERS ARENA -->
+        <section class="arena-wrapper">
+            <div class="arena-header-info">
+                <span>🎯 Target Puncak: <b id="hud-target-floor" style="color:var(--accent-gold)">Lantai 50</b> • Setiap kelipatan 10 lantai membuka Bonus Deret ($S_n$)!</span>
+                <span id="phase-rule-hint">⚡ Biaya Bangun: 2 Energi | Sabotase: 4 Energi</span>
+            </div>
+
+            <div class="towers-stage" id="towers-stage">
+                <!-- Altitude grid lines injected by JS -->
+            </div>
+        </section>
+
+        <!-- RIGHT: COMMAND & LEADERBOARD SIDEBAR -->
+        <aside class="sidebar">
+            <div class="command-box">
+                <div class="active-team-card" id="active-team-card">
+                    <div>
+                        <div style="font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase;">Giliran Aktif</div>
+                        <h3 id="active-team-title" style="font-size: 1.05rem;">🏰 Tim 1</h3>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-weight: 900; color: var(--accent-cyan); font-size: 1.1rem;" id="active-team-energy">⚡ 3 Energi</div>
+                        <div style="font-size: 0.76rem; color: var(--text-muted);" id="active-team-stats">Lantai 1 • 🛡️ 0 Perisai</div>
+                    </div>
+                </div>
+
+                <div class="energy-row">
+                    <div class="dice-cube" id="dice-box">🎲</div>
+                    <button id="btn-roll-energy" onclick="rollEnergyDice()">LEMPAR DADU ENERGI (+1 s.d. +6)</button>
+                </div>
+
+                <div class="action-buttons-grid">
+                    <button class="btn-action" id="act-build" onclick="initiateAction('build')" disabled>
+                        <div>
+                            <span class="btn-action-title">🧱 Bangun Lantai (Kombo Pola)</span>
+                            <span class="btn-action-sub">Susun barisan aritmetika/geometri (+3 s.d. +5 lantai)</span>
+                        </div>
+                        <span class="cost-badge" id="cost-build">2 Energi</span>
+                    </button>
+
+                    <button class="btn-action" id="act-reinforce" onclick="initiateAction('reinforce')" disabled>
+                        <div>
+                            <span class="btn-action-title">🛡️ Sisipan Struktur (Perisai Pola)</span>
+                            <span class="btn-action-sub">Sisipkan $k$ suku di antara 2 lantai (+1 Perisai & +1 Lantai)</span>
+                        </div>
+                        <span class="cost-badge" id="cost-reinforce">3 Energi</span>
+                    </button>
+
+                    <button class="btn-action" id="act-sabotage" onclick="initiateAction('sabotage')" disabled>
+                        <div>
+                            <span class="btn-action-title">🌋 Sabotase Lawan (Kartu Gempa)</span>
+                            <span class="btn-action-sub">Runtuhkan lantai lawan (Lawan bisa Counter dengan $U_t$!)</span>
+                        </div>
+                        <span class="cost-badge" id="cost-sabotage">4 Energi</span>
+                    </button>
+
+                    <button class="btn-action" id="act-pass" onclick="skipTurnManual()" disabled style="justify-content: center; background: transparent;">
+                        <span style="font-size: 0.82rem; color: var(--text-muted);">⏭️ Simpan Energi & Akhiri Giliran</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="leaderboard-box">
+                <div class="panel-subtitle">
+                    <span>🏆 Peringkat Menara</span>
+                    <span>Lantai • Perisai • Akurasi</span>
+                </div>
+                <div id="leaderboard-container"></div>
+            </div>
+
+            <div class="log-box">
+                <div class="panel-subtitle" style="margin-bottom: 0.3rem;">
+                    <span>📜 Log Pertempuran & Konstruksi</span>
+                </div>
+                <div id="battle-log"></div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- ==================== CHALLENGE & INTERACTION MODAL ==================== -->
+    <div class="modal-backdrop" id="challenge-modal">
+        <div class="modal-window">
+            <span class="modal-badge" id="modal-badge">KONSTRUKSI POLA</span>
+            <h2 id="modal-heading">Bangun Kombo Menara</h2>
+
+            <div class="context-card" id="modal-context"></div>
+
+            <!-- Target selector for sabotage -->
+            <div id="sabotage-target-box" style="display:none; margin-bottom: 0.9rem;">
+                <label style="font-size:0.85rem; color:var(--text-muted); font-weight:700; display:block; margin-bottom:0.35rem;">Pilih Menara Lawan yang Diserang:</label>
+                <select id="sabotage-target-select" style="width:100%; padding:0.65rem; border-radius:8px; background:var(--bg-dark); color:white; border:1px solid var(--accent-ruby); font-size:0.95rem;"></select>
+            </div>
+
+            <!-- Combo length selector for build -->
+            <div id="combo-selector-box" style="display:none; margin-bottom: 0.9rem;">
+                <label style="font-size:0.85rem; color:var(--text-muted); font-weight:700; display:block; margin-bottom:0.35rem;">Pilih Tingkat Kombo Konstruksi:</label>
+                <div style="display:flex; gap:0.5rem;">
+                    <button class="btn-hud" style="flex:1; padding:0.55rem;" onclick="selectComboTier(3)">Kombo 3 (+3 Lantai)</button>
+                    <button class="btn-hud" style="flex:1; padding:0.55rem;" onclick="selectComboTier(4)">Kombo 4 (+4 Lantai)</button>
+                    <button class="btn-hud" style="flex:1; padding:0.55rem;" onclick="selectComboTier(5)">Kombo 5 (+5 Lantai)</button>
+                </div>
+            </div>
+
+            <div id="question-area">
+                <div class="sequence-blocks-preview" id="seq-preview"></div>
+                <div class="problem-prompt" id="problem-text"></div>
+
+                <div class="input-bar">
+                    <input type="number" step="any" id="answer-input" placeholder="Masukkan jawaban angka..." onkeydown="if(event.key==='Enter') verifyChallengeAnswer()">
+                    <button class="btn-confirm" id="btn-submit-ans" onclick="verifyChallengeAnswer()">Eksekusi!</button>
+                </div>
+            </div>
+
+            <div class="result-banner" id="result-banner"></div>
+
+            <button class="btn-start" id="btn-end-turn" style="display:none; margin-top:1rem;" onclick="nextTurn()">LANJUT GILIRAN BERIKUTNYA ➡️</button>
+        </div>
+    </div>
+
+    <!-- ==================== FORMULA & STRATEGY MODAL ==================== -->
+    <div class="modal-backdrop" id="rules-modal">
+        <div class="modal-window">
+            <span class="modal-badge">PANDUAN MATEMATIKA BATTLE ROYALE</span>
+            <h2>📐 Senjata Pola Barisan & Deret</h2>
+            <div class="context-card">
+                <p><b>1. Kombo Bangun Lantai (Barisan Aritmetika & Geometri):</b><br>
+                • Aritmetika ($+b$): $U_n = a + (n - 1)b$<br>
+                • Geometri ($\times r$): $U_n = a \cdot r^{n-1}$<br>
+                Semakin tinggi tingkat kombo (3, 4, atau 5 lantai), semakin tinggi lonjakan menaramu!</p>
+                <br>
+                <p><b>2. Sisipan Struktur / Perisai Pola:</b><br>
+                Menyisipkan $k$ suku baru di antara dua bilangan $a$ dan $U_{akhir}$:<br>
+                • Beda baru (Aritmetika): $b' = \dfrac{U_{akhir} - a}{k + 1}$<br>
+                • Rasio baru (Geometri): $r' = \sqrt[k+1]{\dfrac{U_{akhir}}{a}}$</p>
+                <br>
+                <p><b>3. Suku Tengah ($U_t$) — Counter-Block Pertahanan:</b><br>
+                Saat diserang Gempa Sabotase, tim bertahan dapat memblokir serangan jika berhasil menghitung Suku Tengah:<br>
+                • Aritmetika: $U_t = \dfrac{a + U_n}{2}$ &nbsp;|&nbsp; Geometri: $U_t = \sqrt{a \cdot U_n}$</p>
+                <br>
+                <p><b>4. Fase 2 — Badai Pola (40 Menit Terakhir):</b><br>
+                Biaya bangun lantai naik menjadi <b>3 Energi</b>, serangan sabotase menjadi lebih destruktif (meruntuhkan hingga 3 lantai!), dan pemimpin tertinggi mendapat bonus <i>Puncak Kritis</i>.</p>
+            </div>
+            <button class="btn-start" onclick="closeRulesModal()">MENGERTI & KEMBALI KE ARENA</button>
+        </div>
+    </div>
+
+    <!-- ==================== END GAME PODIUM MODAL ==================== -->
+    <div class="modal-backdrop" id="podium-modal">
+        <div class="modal-window" style="max-width: 720px; text-align: center;">
+            <span class="modal-badge">HASIL AKHIR BATTLE ROYALE</span>
+            <h2>🏆 Podium Penguasa Tower of Sequences</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Rekapitulasi tinggi menara tertinggi, perisai aktif, dan akurasi penyelesaian soal</p>
+
+            <div class="podium-wrap" id="podium-wrap"></div>
+
+            <div class="context-card" style="text-align: left; max-height: 220px; overflow-y: auto;" id="final-stats-table"></div>
+
+            <button class="btn-start" onclick="location.reload()">🔄 MULAI PERTANDINGAN BARU</button>
+        </div>
+    </div>
+
+    <script>
+        /* ==================== WEB AUDIO API SOUND ENGINE ==================== */
+        class BattleAudio {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+            tone(freq, type, dur, delay = 0, vol = 0.14) {
+                if (this.muted) return;
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + dur);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(this.ctx.currentTime + delay);
+                osc.stop(this.ctx.currentTime + delay + dur);
+            }
+            dice() {
+                for (let i = 0; i < 6; i++) {
+                    this.tone(240 + Math.random() * 280, 'square', 0.05, i * 0.055, 0.08);
+                }
+            }
+            buildStack(floors) {
+                for (let i = 0; i < floors; i++) {
+                    this.tone(330 + i * 75, 'triangle', 0.16, i * 0.09, 0.16);
+                }
+            }
+            shieldUp() {
+                this.tone(523.25, 'sine', 0.25, 0, 0.16);
+                this.tone(783.99, 'sine', 0.35, 0.12, 0.16);
+                this.tone(1046.5, 'sine', 0.45, 0.24, 0.14);
+            }
+            earthquake() {
+                for (let i = 0; i < 8; i++) {
+                    this.tone(75 + Math.random() * 45, 'sawtooth', 0.14, i * 0.06, 0.18);
+                }
+            }
+            siren() {
+                this.tone(440, 'sawtooth', 0.4, 0, 0.15);
+                this.tone(620, 'sawtooth', 0.45, 0.35, 0.15);
+                this.tone(440, 'sawtooth', 0.4, 0.75, 0.15);
+            }
+            wrong() {
+                this.tone(190, 'sawtooth', 0.25, 0, 0.15);
+                this.tone(140, 'sawtooth', 0.35, 0.2, 0.15);
+            }
+            fanfare() {
+                const chord = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+                chord.forEach((f, idx) => this.tone(f, 'triangle', 0.38, idx * 0.13, 0.18));
+            }
+        }
+        const audio = new BattleAudio();
+
+        function toggleSound() {
+            audio.muted = !audio.muted;
+            document.getElementById('btn-sound').innerText = audio.muted ? '🔇 Suara: OFF' : '🔊 Suara: ON';
+        }
+
+        /* ==================== GAME CONFIGURATION & STATE ==================== */
+        const PALETTE = [
+            '#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7',
+            '#ec4899', '#06b6d4', '#84cc16', '#f97316', '#6366f1'
+        ];
+        const ICONS = ['🏰', '🗼', '🏯', '🏛️', '🗽', '⛩️', '🕌', '🏟️', '🚀', '💎'];
+        const DEFAULT_TEAM_NAMES = [
+            'Tim Pythagoras', 'Tim Euler', 'Tim Gauss', 'Tim Fibonacci', 'Tim Archimedes',
+            'Tim Al-Khwarizmi', 'Tim Descartes', 'Tim Newton', 'Tim Pascal', 'Tim Bernoulli'
+        ];
+
+        let teams = [];
+        let activeIdx = 0;
+        let targetFloor = 50;
+        let totalTimeSec = 7200;
+        let remainingSec = 7200;
+        let timerHandle = null;
+        let isTimerRunning = false;
+        let isSuddenDeath = false;
+        let hasRolledThisTurn = false;
+        let currentChallenge = null;
+
+        /* ==================== LOBBY SETUP ==================== */
+        function renderLobbyTeams() {
+            const count = parseInt(document.getElementById('team-count-select').value);
+            const grid = document.getElementById('lobby-teams-grid');
+            grid.innerHTML = '';
+            for (let i = 0; i < count; i++) {
+                const div = document.createElement('div');
+                div.className = 'team-card-setup';
+                div.style.borderLeftColor = PALETTE[i];
+                const iconOptions = ICONS.map((ic, idx) =>
+                    `<option value="${ic}" ${idx === i ? 'selected' : ''}>${ic}</option>`
+                ).join('');
+                div.innerHTML = `
+                    <select id="setup-icon-${i}">${iconOptions}</select>
+                    <input type="text" id="setup-name-${i}" value="${DEFAULT_TEAM_NAMES[i]}" maxlength="20">
+                `;
+                grid.appendChild(div);
+            }
+        }
+        renderLobbyTeams();
+
+        function startBattleRoyale() {
+            const count = parseInt(document.getElementById('team-count-select').value);
+            totalTimeSec = parseInt(document.getElementById('duration-select').value);
+            remainingSec = totalTimeSec;
+            targetFloor = parseInt(document.getElementById('target-floor-select').value);
+
+            teams = [];
+            for (let i = 0; i < count; i++) {
+                teams.push({
+                    id: i,
+                    name: document.getElementById(`setup-name-${i}`).value.trim() || DEFAULT_TEAM_NAMES[i],
+                    icon: document.getElementById(`setup-icon-${i}`).value,
+                    color: PALETTE[i],
+                    floor: 1,
+                    shields: 1,
+                    energy: 2,
+                    correct: 0,
+                    attempts: 0,
+                    milestoneClaimed: {}
+                });
+            }
+
+            document.getElementById('hud-target-floor').innerText = `Lantai ${targetFloor}`;
+            document.getElementById('lobby-screen').style.display = 'none';
+            audio.shieldUp();
+            renderArena();
+            updateHUD();
+            startTimer();
+            logEvent(`⚔️ Battle Royale dimulai dengan ${count} tim! Target Puncak: <b>Lantai ${targetFloor}</b>.`);
+        }
+
+        /* ==================== TIMER & PHASE TRANSITION ==================== */
+        function startTimer() {
+            if (isTimerRunning) return;
+            isTimerRunning = true;
+            document.getElementById('btn-pause').innerText = '⏸️ Jeda';
+            timerHandle = setInterval(() => {
+                if (remainingSec > 0) {
+                    remainingSec--;
+                    updateTimerUI();
+                } else {
+                    clearInterval(timerHandle);
+                    endGameNow(true);
+                }
+            }, 1000);
+        }
+
+        function toggleTimer() {
+            if (isTimerRunning) {
+                clearInterval(timerHandle);
+                isTimerRunning = false;
+                document.getElementById('btn-pause').innerText = '▶️ Lanjut';
+            } else {
+                startTimer();
+            }
+        }
+
+        function resetTimer() {
+            if (confirm('Reset timer sesi ke durasi awal?')) {
+                remainingSec = totalTimeSec;
+                isSuddenDeath = false;
+                updateTimerUI();
+                updateHUD();
+            }
+        }
+
+        function updateTimerUI() {
+            const h = Math.floor(remainingSec / 3600);
+            const m = Math.floor((remainingSec % 3600) / 60);
+            const s = remainingSec % 60;
+            const formatted = [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+            const timerEl = document.getElementById('timer-text');
+            timerEl.innerText = formatted;
+
+            // Phase 2 triggers in the final 1/3 of session (e.g., last 40 mins of 120 mins)
+            const threshold = Math.floor(totalTimeSec / 3);
+            if (remainingSec <= threshold && !isSuddenDeath) {
+                isSuddenDeath = true;
+                audio.siren();
+                const pill = document.getElementById('phase-pill');
+                pill.innerText = '🔥 FASE 2: SUDDEN DEATH / BADAI POLA';
+                pill.classList.add('sudden-death');
+                document.getElementById('phase-rule-hint').innerText = '🔥 Biaya Bangun: 3 Energi | Sabotase: Hancurkan hingga 3 Lantai!';
+                logEvent(`🚨 <b>FASE 2 DIMULAI!</b> Badai Pola aktif: Biaya bangun naik & sabotase lebih destruktif!`);
+                updateHUD();
+            }
+
+            if (remainingSec < 300) timerEl.style.color = '#ef4444';
+            else if (isSuddenDeath) timerEl.style.color = '#f59e0b';
+            else timerEl.style.color = '#10b981';
+        }
+
+        /* ==================== PARALLEL TOWERS RENDERER ==================== */
+        function renderArena(damagedTeamId = null) {
+            const stage = document.getElementById('towers-stage');
+            stage.innerHTML = '';
+
+            // Draw altitude reference lines every 10 floors
+            for (let f = 10; f <= targetFloor; f += 10) {
+                const pct = (f / targetFloor) * 86; // max height 86% of stage
+                const line = document.createElement('div');
+                line.className = 'altitude-line' + (f === targetFloor ? ' peak' : '');
+                line.style.bottom = `${pct}%`;
+                line.innerHTML = `<span class="altitude-label">${f === targetFloor ? '👑 PUNCAK ' + f : 'Lt. ' + f}</span>`;
+                stage.appendChild(line);
+            }
+
+            // Render each team's tower
+            teams.forEach((team, idx) => {
+                const col = document.createElement('div');
+                col.className = 'tower-column';
+
+                const isCurrent = idx === activeIdx;
+                const heightPct = Math.min(86, (team.floor / targetFloor) * 86);
+
+                // Build visual blocks inside tower stack
+                let blocksHTML = '';
+                for (let b = 1; b <= team.floor; b++) {
+                    const isMilestone = b % 10 === 0;
+                    const blockHeight = Math.max(3, Math.floor(320 / targetFloor));
+                    blocksHTML += `<div class="tower-block ${isMilestone ? 'milestone' : ''}" style="height:${blockHeight}px; background:${team.color}; opacity:${0.75 + (b % 2) * 0.25};"></div>`;
+                }
+
+                col.innerHTML = `
+                    <div class="tower-top-badge">
+                        ${isCurrent ? '<div class="active-pointer">▼ GILIRAN</div>' : ''}
+                        <div class="tower-floor-num" style="border-color:${team.color}">Lt. ${team.floor}</div>
+                        ${team.shields > 0 ? `<div><span class="shield-tag">🛡️ ${team.shields}</span></div>` : ''}
+                    </div>
+                    <div class="tower-stack ${team.shields > 0 ? 'shielded' : ''} ${damagedTeamId === team.id ? 'damaged' : ''}" style="height:${heightPct}%;">
+                        ${blocksHTML}
+                    </div>
+                    <div class="tower-base-label">
+                        <div style="font-size:1.25rem;">${team.icon}</div>
+                        <div class="t-name" style="color:${team.color};">${team.name}</div>
+                    </div>
+                `;
+                stage.appendChild(col);
+            });
+        }
+
+        /* ==================== DICE & ENERGY ROLL ==================== */
+        function rollEnergyDice() {
+            if (hasRolledThisTurn) return;
+            const btn = document.getElementById('btn-roll-energy');
+            const cube = document.getElementById('dice-box');
+            btn.disabled = true;
+            cube.classList.add('dice-spin');
+            audio.dice();
+
+            let count = 0;
+            const anim = setInterval(() => {
+                cube.innerText = Math.floor(Math.random() * 6) + 1;
+                count++;
+                if (count >= 10) {
+                    clearInterval(anim);
+                    cube.classList.remove('dice-spin');
+                    const gained = Math.floor(Math.random() * 6) + 1;
+                    cube.innerText = gained;
+                    hasRolledThisTurn = true;
+                    teams[activeIdx].energy += gained;
+                    logEvent(`🎲 <b>${teams[activeIdx].name}</b> melempar dadu dan memperoleh <b>+${gained} Energi</b> (Total: ${teams[activeIdx].energy}).`);
+                    updateHUD();
+                }
+            }, 60);
+        }
+
+        /* ==================== MATH CHALLENGE GENERATORS ==================== */
+        function createBuildProblem(comboTier) {
+            const isGeo = Math.random() < 0.45;
+            if (!isGeo) {
+                // Arithmetic Sequence: find the next term after comboTier terms
+                const a = Math.floor(Math.random() * 15) + 3;
+                const b = (Math.floor(Math.random() * 7) + 2) * (Math.random() < 0.25 ? -1 : 1);
+                const seq = [];
+                for (let i = 0; i < comboTier; i++) seq.push(a + i * b);
+                const ans = a + comboTier * b;
+
+                return {
+                    tiles: [...seq, '?'],
+                    prompt: `Susun balok ke-<b>${comboTier + 1}</b> untuk menyelesaikan <b>Kombo ${comboTier} Lantai Barisan Aritmetika</b> di atas! Berapakah nilai balok terakhir (<b>?</b>)?`,
+                    answer: ans,
+                    steps: `
+                        <b>Pembahasan Langkah demi Langkah:</b><br>
+                        1. Identifikasi suku pertama $a = ${a}$ dan selisih tetap (beda) $b = ${seq[1]} - (${seq[0]}) = ${b}$.<br>
+                        2. Balok yang dicari adalah suku ke-$${comboTier + 1}$ ($U_{${comboTier + 1}}$).<br>
+                        3. $U_{${comboTier + 1}} = a + ${comboTier}b = ${a} + ${comboTier}(${b}) = ${a} + (${comboTier * b}) = \\mathbf{${ans}}$.
+                    `
+                };
+            } else {
+                // Geometric Sequence
+                const a = Math.floor(Math.random() * 4) + 2; // 2..5
+                const r = Math.floor(Math.random() * 2) + 2; // 2 or 3
+                const seq = [];
+                for (let i = 0; i < comboTier; i++) seq.push(a * Math.pow(r, i));
+                const ans = a * Math.pow(r, comboTier);
+
+                return {
+                    tiles: [...seq, '?'],
+                    prompt: `Susun balok ke-<b>${comboTier + 1}</b> untuk menyelesaikan <b>Kombo ${comboTier} Lantai Barisan Geometri</b> di atas! Berapakah nilai balok terakhir (<b>?</b>)?`,
+                    answer: ans,
+                    steps: `
+                        <b>Pembahasan Langkah demi Langkah:</b><br>
+                        1. Identifikasi suku pertama $a = ${a}$ dan rasio tetap $r = \\frac{${seq[1]}}{${seq[0]}} = ${r}$.<br>
+                        2. Balok yang dicari adalah suku ke-$${comboTier + 1}$ ($U_{${comboTier + 1}}$).<br>
+                        3. $U_{${comboTier + 1}} = a \\cdot r^{${comboTier}} = ${a} \\times ${r}^{${comboTier}} = ${a} \\times ${Math.pow(r, comboTier)} = \\mathbf{${ans}}$.
+                    `
+                };
+            }
+        }
+
+        function createReinforceProblem() {
+            // Interpolation (Sisipan Barisan): find b' or r'
+            const isGeo = Math.random() < 0.4;
+            if (!isGeo) {
+                const k = Math.floor(Math.random() * 3) + 2; // 2, 3, or 4 inserted terms
+                const bPrime = Math.floor(Math.random() * 6) + 3; // 3..8
+                const a = Math.floor(Math.random() * 12) + 5;
+                const uEnd = a + (k + 1) * bPrime;
+
+                return {
+                    tiles: [a, ...Array(k).fill('?'), uEnd],
+                    prompt: `Untuk mengunci <b>Perisai Pola</b>, sisipkan <b>k = ${k} suku baru</b> di antara lantai bernomor <b>${a}</b> dan <b>${uEnd}</b> agar membentuk barisan aritmetika.<br><br>Berapakah <b>beda barisan baru (b')</b>?`,
+                    answer: bPrime,
+                    steps: `
+                        <b>Pembahasan Langkah demi Langkah:</b><br>
+                        1. Diketahui suku awal $a = ${a}$, suku akhir $U_{akhir} = ${uEnd}$, dan banyak sisipan $k = ${k}$.<br>
+                        2. Rumus beda baru sisipan aritmetika: $b' = \\frac{U_{akhir} - a}{k + 1}$<br>
+                        3. $b' = \\frac{${uEnd} - ${a}}{${k} + 1} = \\frac{${uEnd - a}}{${k + 1}} = \\mathbf{${bPrime}}$.
+                    `
+                };
+            } else {
+                const k = 2; // insert 2 geometric terms -> r'^3 = uEnd / a
+                const rPrime = Math.floor(Math.random() * 2) + 2; // 2 or 3
+                const a = Math.floor(Math.random() * 3) + 2; // 2..4
+                const uEnd = a * Math.pow(rPrime, k + 1);
+
+                return {
+                    tiles: [a, '?', '?', uEnd],
+                    prompt: `Untuk mengunci <b>Perisai Pola Geometri</b>, sisipkan <b>k = 2 suku baru</b> di antara <b>${a}</b> dan <b>${uEnd}</b> agar membentuk barisan geometri.<br><br>Berapakah <b>rasio barisan baru (r')</b>?`,
+                    answer: rPrime,
+                    steps: `
+                        <b>Pembahasan Langkah demi Langkah:</b><br>
+                        1. Diketahui $a = ${a}$, $U_{akhir} = ${uEnd}$, dan banyak sisipan $k = 2$.<br>
+                        2. Rumus rasio baru sisipan geometri: $r' = \\sqrt[k+1]{\\frac{U_{akhir}}{a}}$<br>
+                        3. $r' = \\sqrt[3]{\\frac{${uEnd}}{${a}}} = \\sqrt[3]{${uEnd / a}} = \\mathbf{${rPrime}}$.
+                    `
+                };
+            }
+        }
+
+        function createMiddleTermProblem(defenderTeam) {
+            // Suku Tengah (U_t) for Counter-Block defense
+            const isGeo = Math.random() < 0.45;
+            if (!isGeo) {
+                const a = (Math.floor(Math.random() * 10) + 4) * 2; // even
+                const b = Math.floor(Math.random() * 5) + 3;
+                const halfSteps = Math.floor(Math.random() * 3) + 2; // 2..4
+                const uEnd = a + 2 * halfSteps * b;
+                const ut = (a + uEnd) / 2;
+
+                return {
+                    tiles: [a, '...', 'Uₜ = ?', '...', uEnd],
+                    prompt: `🛡️ <b>KESEMPATAN COUNTER-BLOCK (${defenderTeam.name})!</b><br>Hitung <b>Suku Tengah (U<sub>t</sub>)</b> dari barisan aritmetika dengan suku pertama <b>a = ${a}</b> dan suku terakhir <b>U<sub>n</sub> = ${uEnd}</b> untuk memblokir serangan gempa!`,
+                    answer: ut,
+                    steps: `
+                        <b>Pembahasan Suku Tengah Aritmetika:</b><br>
+                        1. Gunakan rumus suku tengah: $U_t = \\frac{a + U_n}{2}$<br>
+                        2. $U_t = \\frac{${a} + ${uEnd}}{2} = \\frac{${a + uEnd}}{2} = \\mathbf{${ut}}$.
+                    `
+                };
+            } else {
+                const a = Math.floor(Math.random() * 4) + 2; // 2..5
+                const mult = Math.floor(Math.random() * 3) + 2; // 2..4
+                const uEnd = a * mult * mult; // ensures integer square root
+                const ut = Math.sqrt(a * uEnd);
+
+                return {
+                    tiles: [a, '...', 'Uₜ = ?', '...', uEnd],
+                    prompt: `🛡️ <b>KESEMPATAN COUNTER-BLOCK (${defenderTeam.name})!</b><br>Hitung <b>Suku Tengah (U<sub>t</sub>)</b> dari barisan geometri bernilai positif dengan <b>a = ${a}</b> dan <b>U<sub>n</sub> = ${uEnd}</b> untuk memblokir serangan gempa!`,
+                    answer: ut,
+                    steps: `
+                        <b>Pembahasan Suku Tengah Geometri:</b><br>
+                        1. Gunakan rumus suku tengah geometri: $U_t = \\sqrt{a \\cdot U_n}$<br>
+                        2. $U_t = \\sqrt{${a} \\times ${uEnd}} = \\sqrt{${a * uEnd}} = \\mathbf{${ut}}$.
+                    `
+                };
+            }
+        }
+
+        function createMilestoneSeriesProblem(milestoneFloor) {
+            const a = 10;
+            const b = 5;
+            const n = milestoneFloor / 10 + 3; // 4..8 terms
+            const sn = (n / 2) * (2 * a + (n - 1) * b);
+            return {
+                tiles: [`Lt.${milestoneFloor}`, `n=${n}`, `a=${a}`, `b=${b}`],
+                prompt: `👑 <b>BONUS MILESTONE LANTAI ${milestoneFloor}!</b><br>Hitung kapasitas beban kumulatif (<b>S<sub>${n}</sub></b>) dari deret aritmetika dengan <b>n = ${n}</b>, <b>a = ${a}</b>, dan <b>b = ${b}</b> untuk klaim bonus <b>+2 Lantai & +1 Perisai</b>!`,
+                answer: sn,
+                steps: `
+                    <b>Pembahasan Deret Aritmetika ($S_n$):</b><br>
+                    1. $S_n = \\frac{n}{2}(2a + (n - 1)b)$<br>
+                    2. $S_{${n}} = \\frac{${n}}{2}(2(${a}) + (${n} - 1)(${b})) = ${n / 2}(${2 * a} + ${(n - 1) * b}) = \\mathbf{${sn}}$.
+                `
+            };
+        }
+
+        /* ==================== ACTION WORKFLOW & MODAL ==================== */
+        function initiateAction(actionType) {
+            const team = teams[activeIdx];
+            const buildCost = isSuddenDeath ? 3 : 2;
+            const reinforceCost = 3;
+            const sabotageCost = 4;
+
+            const modal = document.getElementById('challenge-modal');
+            const badge = document.getElementById('modal-badge');
+            const heading = document.getElementById('modal-heading');
+            const context = document.getElementById('modal-context');
+            const comboBox = document.getElementById('combo-selector-box');
+            const saboBox = document.getElementById('sabotage-target-box');
+            const resultBanner = document.getElementById('result-banner');
+            const btnEnd = document.getElementById('btn-end-turn');
+
+            // Reset modal UI
+            comboBox.style.display = 'none';
+            saboBox.style.display = 'none';
+            resultBanner.style.display = 'none';
+            resultBanner.className = 'result-banner';
+            btnEnd.style.display = 'none';
+            document.getElementById('answer-input').value = '';
+            document.getElementById('answer-input').disabled = false;
+            document.getElementById('btn-submit-ans').disabled = false;
+
+            if (actionType === 'build') {
+                if (team.energy < buildCost) return;
+                team.energy -= buildCost;
+                badge.innerText = 'KONSTRUKSI POLA MENARA';
+                heading.innerText = `🧱 ${team.name} — Bangun Lantai Baru`;
+                context.innerHTML = `Energi terpakai: <b>-${buildCost} Energi</b>. Pilih tingkat kombo lantai (3, 4, atau 5 lantai) lalu pecahkan barisan angkanya!`;
+                comboBox.style.display = 'block';
+                selectComboTier(3);
+            } else if (actionType === 'reinforce') {
+                if (team.energy < reinforceCost) return;
+                team.energy -= reinforceCost;
+                badge.innerText = 'SISIPAN STRUKTUR PERTAHANAN';
+                heading.innerText = `🛡️ ${team.name} — Pasang Perisai Pola`;
+                context.innerHTML = `Energi terpakai: <b>-${reinforceCost} Energi</b>. Selesaikan rumus sisipan barisan untuk memperkuat fondasi (+1 Perisai Pola & +1 Lantai).`;
+                const prob = createReinforceProblem();
+                currentChallenge = { type: 'reinforce', team, prob };
+                renderProblemToModal(prob);
+            } else if (actionType === 'sabotage') {
+                if (team.energy < sabotageCost) return;
+                team.energy -= sabotageCost;
+                badge.innerText = 'SERANGAN SABOTASE GEMPA';
+                heading.innerText = `🌋 ${team.name} — Luncurkan Gempa Pola!`;
+                const dmg = isSuddenDeath ? 3 : 2;
+                context.innerHTML = `Energi terpakai: <b>-${sabotageCost} Energi</b>. Pilih menara lawan yang akan diguncang (potensi meruntuhkan <b>${dmg} lantai</b>). Lawan yang diserang berhak menjawab <b>Suku Tengah ($U_t$)</b> untuk menahan serangan!`;
+
+                const targets = teams.filter(t => t.id !== team.id);
+                const sel = document.getElementById('sabotage-target-select');
+                sel.innerHTML = targets.map(t => `<option value="${t.id}">${t.icon} ${t.name} (Lantai ${t.floor} • 🛡️ ${t.shields} Perisai)</option>`).join('');
+                saboBox.style.display = 'block';
+
+                const firstDefender = targets[0];
+                const prob = createMiddleTermProblem(firstDefender);
+                currentChallenge = { type: 'sabotage', attacker: team, defender: firstDefender, dmg, prob };
+                renderProblemToModal(prob);
+
+                sel.onchange = () => {
+                    const def = teams[parseInt(sel.value)];
+                    const newProb = createMiddleTermProblem(def);
+                    currentChallenge.defender = def;
+                    currentChallenge.prob = newProb;
+                    renderProblemToModal(newProb);
+                };
+            }
+
+            updateHUD();
+            modal.classList.add('open');
+            setTimeout(() => document.getElementById('answer-input').focus(), 120);
+        }
+
+        function selectComboTier(tier) {
+            const team = teams[activeIdx];
+            const prob = createBuildProblem(tier);
+            currentChallenge = { type: 'build', team, tier, prob };
+            renderProblemToModal(prob);
+        }
+
+        function renderProblemToModal(prob) {
+            const preview = document.getElementById('seq-preview');
+            preview.innerHTML = prob.tiles.map(t =>
+                `<div class="seq-tile ${String(t).includes('?') ? 'missing' : ''}">${t}</div>`
+            ).join('');
+            document.getElementById('problem-text').innerHTML = prob.prompt;
+        }
+
+        function verifyChallengeAnswer() {
+            const raw = document.getElementById('answer-input').value;
+            if (raw === '') return;
+            const userVal = Number(raw);
+            const { type, prob } = currentChallenge;
+            const isCorrect = Math.abs(userVal - prob.answer) < 0.01;
+
+            document.getElementById('answer-input').disabled = true;
+            document.getElementById('btn-submit-ans').disabled = true;
+            document.getElementById('combo-selector-box').style.display = 'none';
+            document.getElementById('sabotage-target-box').style.display = 'none';
+
+            const banner = document.getElementById('result-banner');
+            banner.style.display = 'block';
+
+            if (type === 'build') {
+                const team = currentChallenge.team;
+                team.attempts++;
+                if (isCorrect) {
+                    team.correct++;
+                    const gain = currentChallenge.tier;
+                    team.floor = Math.min(targetFloor, team.floor + gain);
+                    audio.buildStack(gain);
+                    banner.classList.add('success');
+                    banner.innerHTML = `✅ <b>KOMBO BERHASIL!</b> Menara <b>${team.name}</b> menjulang naik <b>+${gain} Lantai</b> (sekarang di Lantai ${team.floor})!`;
+                    logEvent(`🧱 <b>${team.name}</b> menyusun kombo ${gain} lantai pola (Lantai ${team.floor}).`);
+                    renderArena();
+                    checkMilestoneOrVictory(team);
+                } else {
+                    audio.wrong();
+                    banner.classList.add('fail');
+                    banner.innerHTML = `
+                        ❌ <b>POLA RUNTUH!</b> (Jawabanmu: ${userVal}). Konstruksi gagal dan tidak ada lantai yang bertambah.
+                        <div class="solution-steps">${prob.steps}</div>
+                    `;
+                    logEvent(`❌ <b>${team.name}</b> gagal menyusun kombo pola lantai.`);
+                }
+            } else if (type === 'reinforce') {
+                const team = currentChallenge.team;
+                team.attempts++;
+                if (isCorrect) {
+                    team.correct++;
+                    team.shields++;
+                    team.floor = Math.min(targetFloor, team.floor + 1);
+                    audio.shieldUp();
+                    banner.classList.add('success');
+                    banner.innerHTML = `🛡️ <b>PERISAI AKTIF!</b> Sisipan struktur sempurna! <b>${team.name}</b> mendapat <b>+1 Perisai Pola</b> dan naik <b>+1 Lantai</b>.`;
+                    logEvent(`🛡️ <b>${team.name}</b> mengaktifkan Perisai Pola melalui sisipan barisan (Lt. ${team.floor}).`);
+                    renderArena();
+                    checkMilestoneOrVictory(team);
+                } else {
+                    audio.wrong();
+                    banner.classList.add('fail');
+                    banner.innerHTML = `
+                        ❌ <b>SISIPAN MELESET!</b> (Jawabanmu: ${userVal}). Perisai gagal dipasang.
+                        <div class="solution-steps">${prob.steps}</div>
+                    `;
+                    logEvent(`⚠️ <b>${team.name}</b> gagal memasang Perisai Pola.`);
+                }
+            } else if (type === 'sabotage') {
+                const { attacker, defender, dmg } = currentChallenge;
+                defender.attempts++;
+                if (isCorrect) {
+                    // Defender successfully counter-blocked using Middle Term!
+                    defender.correct++;
+                    audio.shieldUp();
+                    banner.classList.add('success');
+                    banner.innerHTML = `🛡️ <b>COUNTER-BLOCK SUKSES!</b> <b>${defender.name}</b> memecahkan Suku Tengah ($U_t$) dengan tepat dan memantulkan gempa dari <b>${attacker.name}</b>! Menara aman 100%!`;
+                    logEvent(`🛡️ <b>${defender.name}</b> memblokir Gempa dari <b>${attacker.name}</b> menggunakan Suku Tengah!`);
+                } else {
+                    // Attack lands! Check if defender has active shield
+                    audio.earthquake();
+                    if (defender.shields > 0) {
+                        defender.shields--;
+                        banner.classList.add('fail');
+                        banner.innerHTML = `
+                            💥 <b>PERTAHANAN JEBOL!</b> (Jawaban ${defender.name}: ${userVal}). Namun <b>1 Perisai Pola</b> milik ${defender.name} menyerap seluruh guncangan gempa sehingga lantai tetap utuh!
+                            <div class="solution-steps">${prob.steps}</div>
+                        `;
+                        logEvent(`💥 Perisai <b>${defender.name}</b> pecah menahan gempa dari <b>${attacker.name}</b>!`);
+                        renderArena(defender.id);
+                    } else {
+                        const actualLoss = Math.min(defender.floor - 1, dmg);
+                        defender.floor -= actualLoss;
+                        banner.classList.add('fail');
+                        banner.innerHTML = `
+                            🌋 <b>GEMPA MENGHANTAM!</b> (Jawaban ${defender.name}: ${userVal}). Menara <b>${defender.name}</b> runtuh <b>-${actualLoss} Lantai</b> (turun ke Lantai ${defender.floor})!
+                            <div class="solution-steps">${prob.steps}</div>
+                        `;
+                        logEvent(`🌋 <b>${attacker.name}</b> meruntuhkan ${actualLoss} lantai menara <b>${defender.name}</b> (Lt. ${defender.floor})!`);
+                        renderArena(defender.id);
+                    }
+                }
+            } else if (type === 'milestone') {
+                const { team, milestoneFloor } = currentChallenge;
+                team.attempts++;
+                if (isCorrect) {
+                    team.correct++;
+                    team.floor = Math.min(targetFloor, team.floor + 2);
+                    team.shields++;
+                    audio.fanfare();
+                    banner.classList.add('success');
+                    banner.innerHTML = `👑 <b>BONUS MILESTONE TERKLAIM!</b> <b>${team.name}</b> meraih <b>+2 Lantai Tambahan</b> dan <b>+1 Perisai Pola</b>!`;
+                    logEvent(`👑 <b>${team.name}</b> mengklaim Bonus Deret Lantai ${milestoneFloor} (+2 Lt, +1 Perisai)!`);
+                    renderArena();
+                } else {
+                    audio.wrong();
+                    banner.classList.add('fail');
+                    banner.innerHTML = `
+                        ❌ <b>BONUS MILESTONE LEWAT!</b> (Jawabanmu: ${userVal}).
+                        <div class="solution-steps">${prob.steps}</div>
+                    `;
+                }
+            }
+
+            updateHUD();
+
+            if (teams.some(t => t.floor >= targetFloor)) {
+                setTimeout(() => {
+                    document.getElementById('challenge-modal').classList.remove('open');
+                    endGameNow(true);
+                }, 1400);
+            } else {
+                document.getElementById('btn-end-turn').style.display = 'block';
+            }
+        }
+
+        function checkMilestoneOrVictory(team) {
+            if (team.floor >= targetFloor) return;
+            const milestone = Math.floor(team.floor / 10) * 10;
+            if (milestone >= 10 && !team.milestoneClaimed[milestone]) {
+                team.milestoneClaimed[milestone] = true;
+                // Queue milestone bonus challenge immediately after short pause
+                setTimeout(() => {
+                    const prob = createMilestoneSeriesProblem(milestone);
+                    currentChallenge = { type: 'milestone', team, milestoneFloor: milestone, prob };
+                    document.getElementById('modal-badge').innerText = `👑 MILESTONE LANTAI ${milestone}`;
+                    document.getElementById('modal-heading').innerText = `Tantangan Bonus Deret (${team.name})`;
+                    document.getElementById('modal-context').innerHTML = `Selamat menembus <b>Lantai ${milestone}</b>! Selesaikan perhitungan deret berikut untuk bonus ekspansi instan:`;
+                    document.getElementById('result-banner').style.display = 'none';
+                    document.getElementById('result-banner').className = 'result-banner';
+                    document.getElementById('btn-end-turn').style.display = 'none';
+                    document.getElementById('answer-input').value = '';
+                    document.getElementById('answer-input').disabled = false;
+                    document.getElementById('btn-submit-ans').disabled = false;
+                    renderProblemToModal(prob);
+                    document.getElementById('answer-input').focus();
+                }, 1100);
+            }
+        }
+
+        function skipTurnManual() {
+            const team = teams[activeIdx];
+            logEvent(`⏭️ <b>${team.name}</b> menyimpan ${team.energy} Energi dan mengakhiri giliran.`);
+            nextTurn();
+        }
+
+        function nextTurn() {
+            document.getElementById('challenge-modal').classList.remove('open');
+            activeIdx = (activeIdx + 1) % teams.length;
+            hasRolledThisTurn = false;
+            document.getElementById('btn-roll-energy').disabled = false;
+            document.getElementById('dice-box').innerText = '🎲';
+            renderArena();
+            updateHUD();
+        }
+
+        /* ==================== HUD, LEADERBOARD & LOG ==================== */
+        function updateHUD() {
+            const active = teams[activeIdx];
+            const card = document.getElementById('active-team-card');
+            card.style.borderLeftColor = active.color;
+            document.getElementById('active-team-title').innerHTML = `${active.icon} ${active.name}`;
+            document.getElementById('active-team-energy').innerText = `⚡ ${active.energy} Energi`;
+            document.getElementById('active-team-stats').innerText = `Lantai ${active.floor} • 🛡️ ${active.shields} Perisai`;
+
+            const buildCost = isSuddenDeath ? 3 : 2;
+            document.getElementById('cost-build').innerText = `${buildCost} Energi`;
+
+            // Enable/disable actions based on roll & energy
+            document.getElementById('act-build').disabled = !hasRolledThisTurn || active.energy < buildCost;
+            document.getElementById('act-reinforce').disabled = !hasRolledThisTurn || active.energy < 3;
+            document.getElementById('act-sabotage').disabled = !hasRolledThisTurn || active.energy < 4;
+            document.getElementById('act-pass').disabled = !hasRolledThisTurn;
+
+            // Update sorted leaderboard
+            const sorted = [...teams].sort((a, b) => {
+                if (b.floor !== a.floor) return b.floor - a.floor;
+                if (b.shields !== a.shields) return b.shields - a.shields;
+                return b.correct - a.correct;
+            });
+
+            const lb = document.getElementById('leaderboard-container');
+            lb.innerHTML = sorted.map((t, i) => {
+                const acc = t.attempts > 0 ? Math.round((t.correct / t.attempts) * 100) + '%' : '-';
+                return `
+                    <div class="rank-item ${t.id === active.id ? 'active' : ''}">
+                        <div style="display:flex; align-items:center; gap:0.5rem;">
+                            <span style="font-weight:900; color:var(--text-muted); width:20px;">#${i + 1}</span>
+                            <span style="font-size:1.15rem;">${t.icon}</span>
+                            <div>
+                                <div style="font-weight:700; color:${t.color};">${t.name}</div>
+                                <div style="font-size:0.73rem; color:var(--text-muted);">🛡️ ${t.shields} Perisai • Akurasi: ${acc}</div>
+                            </div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-weight:900; color:white; font-size:0.95rem;">Lt. ${t.floor}</div>
+                            <div style="font-size:0.72rem; color:var(--accent-cyan);">⚡ ${t.energy}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function logEvent(html) {
+            const box = document.getElementById('battle-log');
+            const line = document.createElement('div');
+            line.className = 'log-line';
+            const now = new Date();
+            const tStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            line.innerHTML = `<span style="color:#6b7280;">[${tStr}]</span> ${html}`;
+            box.prepend(line);
+        }
+
+        /* ==================== RULES & END GAME PODIUM ==================== */
+        function openRulesModal() {
+            document.getElementById('rules-modal').classList.add('open');
+        }
+        function closeRulesModal() {
+            document.getElementById('rules-modal').classList.remove('open');
+        }
+
+        function endGameNow(auto = false) {
+            if (!auto && !confirm('Akhiri pertandingan Battle Royale sekarang dan tampilkan podium pemenang?')) return;
+            clearInterval(timerHandle);
+            audio.fanfare();
+
+            const ranked = [...teams].sort((a, b) => {
+                if (b.floor !== a.floor) return b.floor - a.floor;
+                if (b.shields !== a.shields) return b.shields - a.shields;
+                return b.correct - a.correct;
+            });
+
+            const medals = ['🥇 JUARA 1', '🥈 JUARA 2', '🥉 JUARA 3'];
+            document.getElementById('podium-wrap').innerHTML = ranked.slice(0, 3).map((t, idx) => `
+                <div class="podium-slot podium-rank-${idx + 1}">
+                    <div style="font-size:0.78rem; font-weight:900; color:var(--accent-gold); margin-bottom:0.3rem;">${medals[idx]}</div>
+                    <div style="font-size:2rem;">${t.icon}</div>
+                    <div style="font-weight:800; color:${t.color}; margin:0.25rem 0;">${t.name}</div>
+                    <div style="font-size:1.2rem; font-weight:900; color:white;">Lantai ${t.floor}</div>
+                    <div style="font-size:0.75rem; color:var(--text-muted);">🛡️ ${t.shields} Perisai</div>
+                </div>
+            `).join('');
+
+            document.getElementById('final-stats-table').innerHTML = `
+                <table style="width:100%; border-collapse:collapse; font-size:0.84rem;">
+                    <thead>
+                        <tr style="border-bottom:1px solid var(--border-color); color:var(--text-muted); text-align:left;">
+                            <th style="padding:6px;">Rank</th>
+                            <th style="padding:6px;">Tim</th>
+                            <th style="padding:6px;">Tinggi Menara</th>
+                            <th style="padding:6px;">Perisai</th>
+                            <th style="padding:6px;">Akurasi Pola</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${ranked.map((t, i) => {
+                            const acc = t.attempts > 0 ? Math.round((t.correct / t.attempts) * 100) + '%' : '-';
+                            return `
+                                <tr style="border-bottom:1px dashed rgba(75,85,99,0.45);">
+                                    <td style="padding:6px; font-weight:800;">#${i + 1}</td>
+                                    <td style="padding:6px; color:${t.color}; font-weight:700;">${t.icon} ${t.name}</td>
+                                    <td style="padding:6px; font-weight:900; color:var(--accent-gold);">Lantai ${t.floor}</td>
+                                    <td style="padding:6px;">🛡️ ${t.shields}</td>
+                                    <td style="padding:6px;">${t.correct}/${t.attempts} (${acc})</td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+
+            document.getElementById('podium-modal').classList.add('open');
+        }
+    </script>
+</body>
+</html>
